@@ -5,13 +5,13 @@ Bash 5.0+ is required!
 
 ## Usage Instructions
 
-This script is available at https://revecoa.skydinse.net/, so the easiest way to run it in online mode in:
+This script is available at https://nysica.skydinse.net/, so the easiest way to run it in online mode in:
 ```bash
-bash <(curl -sL https://revecoa.skydinse.net/badapple.sh)
+bash <(curl -sL https://nysica.skydinse.net/badapple.sh)
 ```
 Or directly via GitHub:
 ```bash
-bash <(curl -sL https://raw.githubusercontent.com/Revecoa/BadAppleCLI/refs/heads/main/run.sh)
+bash <(curl -sL https://raw.githubusercontent.com/Nysica/BadAppleCLI/refs/heads/main/run.sh)
 ```
 
 ![Design sem nome](https://github.com/user-attachments/assets/329e599e-2284-4d9d-8936-3c166f85334d)
@@ -22,7 +22,7 @@ bash <(curl -sL https://raw.githubusercontent.com/Revecoa/BadAppleCLI/refs/heads
 ## Available Arguments
 
 ```bash
-$ bash <(curl -sL https://revecoa.skydinse.net/badapple.sh) --help
+$ bash <(curl -sL https://nysica.skydinse.net/badapple.sh) --help
 
 Usage: command [options]
   -h, --help              Display this help message
@@ -40,7 +40,7 @@ If you want to load the entire script and resources locally, follow these steps:
 
 01. Clone the repository to your local environment:
 ```bash
-git clone https://github.com/Revecoa/BadAppleCLI.git
+git clone https://github.com/Nysica/BadAppleCLI.git
 ```
 
 02. Navigate to the project directory:
