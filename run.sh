@@ -2,16 +2,20 @@
 
 # Based on: Felipe Avelar (https://github.com/FelipeFMA)
 # Original code: Nguyen Khac Trung Kien (https://github.com/trung-kieen)
-# Web implementation by: Luna Heip (https://github.com/Revecoa)
+# Web implementation by: Nysica (https://github.com/Nysica)
 
 # Description: Plays ASCII animation of Bad Apple!! synced with optional audio
 
-# As of 23 July 2026, an online version is available on:
-# https://revecoa.skydinse.net/badapple.sh
-# Usage: bash <(curl -sL https://revecoa.skydinse.net/badapple.sh) [options]
+# As of 30 December 2026, an online version is available on:
+# https://nysica.skydinse.net/badapple.sh
+# Usage: bash <(curl -sL https://nysica.skydinse.net/badapple.sh) [options]
 
 
 URL_RESOURCES="https://nysica.skydinse.net/badapple"
+PLAYBACK_ACTIVE=false
+CLEANUP_DONE=false
+MPV_PID=""
+FRAMES_DIR=""
 
 
 # Usage and arguments
@@ -33,6 +37,72 @@ OFFLINE=false
 SKIP_CHECK=false
 USE_MPV=""
 FRAME_TIME=33333
+
+
+# Cleanup temporary files, audio process, cursor and print farewell on exit/SIGINT
+cleanup() {
+    local exit_code=$?
+    local signal_name="${1:-EXIT}"
+
+    if [[ $CLEANUP_DONE == true ]]; then
+        return
+    fi
+    CLEANUP_DONE=true
+
+    # Kill background mpv if it's still running
+    if [[ -n "${MPV_PID:-}" ]]; then
+        kill "$MPV_PID" 2>/dev/null || true
+        wait "$MPV_PID" 2>/dev/null || true
+    fi
+
+    # Remove temporary frames directory in online mode
+    if [[ ! $OFFLINE == true && -n "${FRAMES_DIR:-}" ]]; then
+        rm -rf "$FRAMES_DIR"
+    fi
+
+    # Restore cursor
+    tput cnorm 2>/dev/null || true
+
+    # Clear console and print custom farewell if playback was started
+    if [[ $PLAYBACK_ACTIVE == true ]]; then
+        clear 2>/dev/null || printf "\033c"
+        cat << 'EOF'
+Thanks for watching Bad Apple!! in your terminal.
+
+About Me:
+I'm Nysica. A marxist student into culture, political theory and tech.
+I am running a Minecraft community along the way.
+
+Some other projects:
+  • Uninteressante Gedanken -> https://nysica.substack.com
+    (Notes on politics, society and digital stuff)
+  • Skydinse (play.skydinse.net) -> https://www.skydinse.net
+    (Java & Bedrock Minecraft network)
+  • BadAppleCLI -> https://github.com/Nysica/BadAppleCLI
+
+Links:
+  Web: https://nysica.skydinse.net
+  Discord: https://www.skydinse.net/discord
+  Feel free to support me on Ko-fi: https://ko-fi.com/nysica
+EOF
+        if [[ $signal_name == "INT" ]]; then
+            echo -e "\n(Playback interrupted by user.)"
+        fi
+        echo
+    fi
+
+    if [[ $signal_name == "INT" ]]; then
+        exit 130
+    elif [[ $signal_name == "TERM" ]]; then
+        exit 143
+    else
+        exit "$exit_code"
+    fi
+}
+
+trap 'cleanup EXIT' EXIT
+trap 'cleanup INT' INT
+trap 'cleanup TERM' TERM
 
 
 badapple() {
@@ -95,17 +165,6 @@ badapple() {
         echo -e "\nmpv is not installed. Please install it to use this feature.\n"
         exit 1
     fi
-
-
-    # Cleanup temporary files automatically when the script exits or is aborted (Ctrl+C)
-    cleanup() {
-        [[ ! $OFFLINE == true ]] && rm -rf "$FRAMES_DIR"
-        # Kill background mpv if it's still running
-        if [ -n "$MPV_PID" ]; then kill "$MPV_PID" 2>/dev/null || true; fi
-        # Restore cursor
-        tput cnorm
-    }
-    trap cleanup EXIT
 
 
     # Get frames
@@ -175,6 +234,9 @@ badapple() {
     fi
 
 
+    # Mark playback phase as active for farewell output on exit/interrupt
+    PLAYBACK_ACTIVE=true
+
     # Clear screen and hide cursor
     printf "\033c"
     tput civis 2>/dev/null
@@ -226,8 +288,6 @@ badapple() {
         fi
     done
 
-    # Restore cursor when done
-    tput cnorm
     exit 0
 }
 
